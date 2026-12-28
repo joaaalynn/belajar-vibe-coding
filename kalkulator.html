@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalkulator</title>
+  <style>
+    :root { color-scheme: light; --latar: #ffe66d; --badan: #ffffff; --teks: #222244; --tombol: #d9f4ff; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --latar: #3b2a6b; --badan: #221d3d; --teks: #ffffff; --tombol: #35507a; }
+    }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--latar); color: var(--teks); font-family: Verdana, sans-serif; }
+    main { width: min(320px, 92vw); padding: 16px; border-radius: 20px; background: var(--badan); }
+    #layar { display: block; text-align: right; font-size: 2.2rem; padding: 16px 4px; overflow-x: auto; }
+    #tombol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    button { padding: 16px 0; font-size: 1.2rem; border: 0; border-radius: 12px; background: var(--tombol); color: var(--teks); cursor: pointer; }
+    .operator { background: #ff8c42; color: #222244; }
+    .hapus { background: #ff6b9a; color: #222244; }
+    .hasil { background: #3ddc97; color: #222244; grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <main>
+    <output id="layar">0</output>
+    <div id="tombol">
+      <button class="hapus">C</button><button class="hapus">⌫</button><button>%</button><button class="operator">÷</button>
+      <button>7</button><button>8</button><button>9</button><button class="operator">×</button>
+      <button>4</button><button>5</button><button>6</button><button class="operator">−</button>
+      <button>1</button><button>2</button><button>3</button><button class="operator">+</button>
+      <button>0</button><button>.</button><button class="hasil">=</button>
+    </div>
+  </main>
+
+  <script>
+    const layar = document.getElementById("layar");
+    let angka = "0";       // angka yang sedang diketik
+    let sebelum = null;    // angka pertama
+    let operator = null;   // operasi yang dipilih
+    let baru = false;      // true = ketikan berikutnya memulai angka baru
+
+    function hitung() {
+      const a = sebelum, b = Number(angka);
+      if (operator === "÷" && b === 0) return "Error";
+      const hasil = { "+": a + b, "−": a - b, "×": a * b, "÷": a / b }[operator];
+      return String(Number(hasil.toPrecision(12))); // merapikan 0.1 + 0.2
+    }
+
+    function tekan(t) {
+      if (t === "C" || angka === "Error") {
+        angka = "0"; sebelum = null; operator = null; baru = false;
+        if (t === "C") return;
+      }
+      if ("0123456789".includes(t)) {
+        angka = (angka === "0" || baru) ? t : angka + t;
+        baru = false;
+      } else if (t === ".") {
+        if (baru) { angka = "0."; baru = false; }
+        else if (!angka.includes(".")) angka += ".";
+      } else if (t === "⌫") {
+        if (!baru) angka = angka.slice(0, -1) || "0";
+        if (angka === "-") angka = "0";
+      } else if (t === "%") {
+        angka = String(Number(angka) / 100);
+        baru = false;
+      } else if (t === "=") {
+        if (operator) { angka = hitung(); operator = null; sebelum = null; baru = true; }
+      } else { // tombol + − × ÷
+        if (operator && !baru) angka = hitung();
+        if (angka === "Error") { operator = null; return; }
+        sebelum = Number(angka); operator = t; baru = true;
+      }
+    }
+
+    document.getElementById("tombol").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      tekan(e.target.textContent);
+      layar.textContent = angka;
+    });
+  </script>
+</body>
+</html>
