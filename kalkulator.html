@@ -76,6 +76,19 @@
       tekan(e.target.textContent);
       layar.textContent = angka;
     });
+
+    // Tombol keyboard yang namanya beda dengan tombol di layar
+    const peta = { "-": "−", "*": "×", "x": "×", "/": "÷", ",": ".", "Enter": "=", "Backspace": "⌫", "Escape": "C", "Delete": "C", "c": "C" };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return; // biarkan shortcut browser
+      const t = peta[e.key] || e.key;
+      const dikenal = [..."0123456789.+−×÷%=C⌫"].includes(t);
+      if (!dikenal) return;
+      e.preventDefault(); // agar Enter tidak mengklik tombol yang sedang terpilih
+      tekan(t);
+      layar.textContent = angka;
+    });
   </script>
 </body>
 </html>
