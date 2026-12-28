@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-do list</title>
+  <style>
+    :root { color-scheme: light; --latar: #fffbe0; --kartu: #fffef7; --teks: #3d3510; --aksen: #ffd93d; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --latar: #2b2710; --kartu: #3a3518; --teks: #fff8cc; --aksen: #c9a800; }
+    }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--latar); color: var(--teks); font-family: "Segoe UI", sans-serif; }
+    main { width: min(420px, 92vw); margin: 16px 0; padding: 24px; box-sizing: border-box; background: var(--kartu); border: 2px solid var(--aksen); border-radius: 16px; }
+    form, li, label { display: flex; gap: 8px; align-items: center; }
+    input[type=text] { flex: 1; min-width: 0; padding: 10px; font: inherit; }
+    button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--aksen); color: #2b2710; font: inherit; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 0; border-bottom: 1px solid var(--aksen); }
+    label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    input:checked + span { text-decoration: line-through; opacity: .6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tugasku</h1>
+    <form id="form">
+      <input type="text" id="masukan" placeholder="Tulis tugas baru" aria-label="Tugas baru">
+      <button>Tambah</button>
+    </form>
+    <ul id="daftar"></ul>
+    <p id="sisa"></p>
+  </main>
+
+  <script>
+    let tugas = [];
+    try { tugas = JSON.parse(localStorage.getItem("tugas")) || []; } catch (e) {}
+
+    const daftar = document.getElementById("daftar");
+    const masukan = document.getElementById("masukan");
+
+    function simpanDanTampilkan() {
+      try { localStorage.setItem("tugas", JSON.stringify(tugas)); } catch (e) {}
+      daftar.innerHTML = "";
+      tugas.forEach((t, i) => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        const cek = document.createElement("input");
+        const teks = document.createElement("span");
+        const hapus = document.createElement("button");
+        cek.type = "checkbox";
+        cek.checked = t.selesai;
+        teks.textContent = t.teks;
+        hapus.textContent = "Hapus";
+        cek.onchange = () => { t.selesai = cek.checked; simpanDanTampilkan(); };
+        hapus.onclick = () => { tugas.splice(i, 1); simpanDanTampilkan(); };
+        label.append(cek, teks);
+        li.append(label, hapus);
+        daftar.append(li);
+      });
+      const belum = tugas.filter((t) => !t.selesai).length;
+      document.getElementById("sisa").textContent = belum + " tugas belum selesai";
+    }
+
+    // Form membuat tombol Enter otomatis berfungsi
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const teks = masukan.value.trim();
+      if (!teks) return;
+      tugas.push({ teks: teks, selesai: false });
+      masukan.value = "";
+      simpanDanTampilkan();
+    });
+
+    simpanDanTampilkan();
+  </script>
+</body>
+</html>
