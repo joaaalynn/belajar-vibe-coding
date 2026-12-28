@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jurnalku</title>
+  <style>
+    :root { color-scheme: light; --latar: #ffe4ec; --kartu: #ffffff; --teks: #4a2b36; --aksen: #ffb6c8; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --latar: #2d1a21; --kartu: #402530; --teks: #ffeef3; --aksen: #a34d66; }
+    }
+    body { margin: 0; background: var(--latar); color: var(--teks); font-family: Georgia, serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 16px; }
+    form, article { background: var(--kartu); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    input[type=text], textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 8px; font: inherit; border: 1px solid var(--aksen); border-radius: 8px; }
+    button { display: block; margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--aksen); color: var(--teks); font: inherit; cursor: pointer; }
+    img { max-width: 100%; border-radius: 8px; }
+    article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Jurnalku</h1>
+    <form id="form">
+      <input type="text" id="judul" placeholder="Judul" aria-label="Judul" required>
+      <textarea id="isi" rows="5" placeholder="Ceritakan hobimu hari ini" aria-label="Isi jurnal" required></textarea>
+      <label>Foto (boleh kosong): <input type="file" id="foto" accept="image/*"></label>
+      <button>Simpan tulisan</button>
+    </form>
+    <div id="daftar"></div>
+  </main>
+
+  <script>
+    let jurnal = [];
+    try { jurnal = JSON.parse(localStorage.getItem("jurnal")) || []; } catch (e) {}
+
+    const el = (id) => document.getElementById(id);
+
+    // Simpan ke browser. Hasilnya false kalau gagal (misalnya penuh).
+    function simpan(data) {
+      try { localStorage.setItem("jurnal", JSON.stringify(data)); return true; }
+      catch (e) { alert("Gagal menyimpan. Penyimpanan browser mungkin penuh."); return false; }
+    }
+
+    // Perkecil foto supaya tidak cepat memenuhi penyimpanan
+    async function kecilkan(file) {
+      const gambar = await createImageBitmap(file);
+      const skala = Math.min(1, 800 / Math.max(gambar.width, gambar.height));
+      const kanvas = document.createElement("canvas");
+      kanvas.width = gambar.width * skala;
+      kanvas.height = gambar.height * skala;
+      kanvas.getContext("2d").drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+      return kanvas.toDataURL("image/jpeg", 0.8);
+    }
+
+    function tampilkan() {
+      el("daftar").innerHTML = "";
+      jurnal.forEach((j, i) => {
+        const kartu = document.createElement("article");
+        const judul = document.createElement("h2");
+        const tanggal = document.createElement("small");
+        const isi = document.createElement("p");
+        const hapus = document.createElement("button");
+        judul.textContent = j.judul;
+        tanggal.textContent = j.tanggal;
+        isi.textContent = j.isi;
+        hapus.textContent = "Hapus";
+        hapus.onclick = () => {
+          if (!confirm("Hapus tulisan ini?")) return;
+          const baru = jurnal.filter((_, n) => n !== i);
+          if (simpan(baru)) { jurnal = baru; tampilkan(); }
+        };
+        kartu.append(judul, tanggal, isi);
+        if (j.foto) {
+          const img = document.createElement("img");
+          img.src = j.foto;
+          img.alt = "Foto " + j.judul;
+          kartu.append(img);
+        }
+        kartu.append(hapus);
+        el("daftar").append(kartu);
+      });
+    }
+
+    el("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = el("foto").files[0];
+      let foto = "";
+      try { if (file) foto = await kecilkan(file); }
+      catch (err) { alert("Foto tidak bisa dibaca. Coba JPG atau PNG."); return; }
+      const baru = [{ judul: el("judul").value, isi: el("isi").value, foto: foto, tanggal: new Date().toLocaleDateString("id-ID") }, ...jurnal];
+      if (simpan(baru)) { jurnal = baru; el("form").reset(); tampilkan(); }
+    });
+
+    tampilkan();
+  </script>
+</body>
+</html>
