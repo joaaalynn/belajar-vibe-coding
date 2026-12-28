@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halaman Sapaan</title>
+  <style>
+    :root { color-scheme: light; --langit: #cfe9ff; --tinta: #12355b; --putih: #ffffff; --tombol: #1769aa; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --langit: #0f2a44; --tinta: #e3f2ff; --putih: #173a5c; --tombol: #2b7fc4; }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--langit);
+      color: var(--tinta);
+      font-family: "Trebuchet MS", sans-serif;
+      text-align: center;
+    }
+    main {
+      background: var(--putih);
+      padding: 48px 32px;
+      margin: 16px;
+      max-width: 420px;
+      border-radius: 24px;
+    }
+    button {
+      background: var(--tombol);
+      color: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font: inherit;
+      cursor: pointer;
+    }
+    #pesan { min-height: 3em; font-size: 1.15rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Halo, selamat datang!</h1>
+    <p id="pesan" aria-live="polite">Butuh semangat hari ini?</p>
+    <button id="tombol">Beri aku semangat</button>
+  </main>
+
+  <script>
+    // Daftar kata penyemangat. Silakan tambah sendiri.
+    const semangat = [
+      "Kamu sudah mulai, itu langkah yang hebat!",
+      "Error itu bagian dari belajar.",
+      "Sedikit demi sedikit, pasti bisa.",
+      "Terus coba, hasilnya akan terlihat."
+    ];
+    let nomor = 0;
+
+    // Setiap tombol diklik, tampilkan kalimat berikutnya.
+    document.getElementById("tombol").addEventListener("click", () => {
+      document.getElementById("pesan").textContent = semangat[nomor];
+      nomor = (nomor + 1) % semangat.length;
+    });
+  </script>
+</body>
+</html>
